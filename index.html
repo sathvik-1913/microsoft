@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub Copilot</title>
+  <style>
+    :root { --page: #1f1f1f; --header: #262626; --line: #404040; --link: #4aa8f7; --footer: #062431; }
+    * { box-sizing: border-box; }
+    html { background: var(--page); }
+    body { min-width: 0; min-height: 100vh; margin: 0; overflow-x: hidden; display: flex; flex-direction: column; background: var(--page); color: #fff; font-family: "Segoe UI", Arial, sans-serif; }
+
+    .topbar { height: 51px; flex: 0 0 51px; display: flex; align-items: center; background: var(--header); border-bottom: 1px solid #3c3c3c; color: #f5f5f5; font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .ms-mark { width: 26px; height: 26px; margin: 0 16px 0 7px; display: grid; grid-template-columns: 12px 12px; grid-template-rows: 12px 12px; gap: 2px; }
+    .ms-mark i:nth-child(1), .ms-grid i:nth-child(1) { background: #f25022; }
+    .ms-mark i:nth-child(2), .ms-grid i:nth-child(2) { background: #7fba00; }
+    .ms-mark i:nth-child(3), .ms-grid i:nth-child(3) { background: #00a4ef; }
+    .ms-mark i:nth-child(4), .ms-grid i:nth-child(4) { background: #ffb900; }
+    .topbar a { height: 51px; display: flex; align-items: center; padding: 0 14px; color: #f8f8f8; text-decoration: none; }
+    .topbar a:first-of-type { position: relative; padding-left: 19px; font-size: 20px; }
+    .topbar a:first-of-type::before { content: ""; position: absolute; left: 0; width: 1px; height: 20px; background: #c9c9c9; }
+    .top-actions { height: 51px; margin-left: auto; display: flex; align-items: center; }
+    .search { width: 14px; height: 14px; margin-right: 25px; position: relative; border: 2px solid #fff; border-radius: 50%; }
+    .search::after { content: ""; position: absolute; right: -5px; bottom: -3px; width: 6px; height: 2px; background: #fff; transform: rotate(45deg); }
+    .signin { margin-right: 24px; color: #a9d5ff; font-weight: 400; }
+
+    main { flex: 1; display: flex; flex-direction: column; }
+    .hero { min-height: 221px; padding: 32px clamp(30px, 1.25vw, 32px) 24px; position: relative; background: var(--page); }
+    .hero::after { content: ""; position: absolute; right: 33%; bottom: 0; left: clamp(30px, 1.25vw, 32px); height: 1px; background: var(--line); }
+    .hero h1 { margin: 0 0 45px; font-size: 28px; font-weight: 600; line-height: 1.25; }
+    .issued { margin-bottom: 19px; color: #fff; font-size: 16px; }
+    .person { display: flex; align-items: center; }
+    .initials { width: 47px; height: 47px; margin-right: 11px; display: grid; place-items: center; border-radius: 50%; background: #5a2d05; color: #fff; font-size: 20px; font-weight: 700; }
+    .person-name { min-width: 0; color: var(--link); font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+
+    .certificate-area { display: grid; grid-template-columns: minmax(0, 3fr) minmax(330px, 1fr); gap: 24px; padding: 24px clamp(30px, 1.25vw, 32px) 0; background: var(--page); }
+    .certificate { width: 100%; min-height: 360px; aspect-ratio: 3.2 / 1; padding: clamp(34px, 3.5vw, 64px); position: relative; overflow: hidden; background-color: #0d3c70; background-image: radial-gradient(ellipse at 18% 10%, transparent 0 37px, rgba(3, 34, 76, .72) 38px 42px, transparent 43px 72px), radial-gradient(ellipse at 82% 90%, transparent 0 36px, rgba(3, 34, 76, .72) 37px 41px, transparent 42px 72px), repeating-linear-gradient(30deg, rgba(62, 105, 157, .28) 0 2px, transparent 2px 19px), repeating-linear-gradient(-30deg, rgba(0, 26, 63, .35) 0 2px, transparent 2px 19px); background-size: 148px 128px, 148px 128px, 58px 58px, 58px 58px; }
+    .paper { height: 100%; min-height: 290px; position: relative; overflow: hidden; border-radius: 3px; background: #202020; color: #fff; }
+    .microsoft { position: absolute; top: 5%; left: 50%; display: flex; align-items: center; gap: 7px; transform: translateX(-50%); color: #d1d1d1; font-size: 20px; white-space: nowrap; }
+    .ms-grid { width: 24px; height: 24px; display: grid; grid-template-columns: 11px 11px; grid-template-rows: 11px 11px; gap: 2px; }
+    .cert-name { position: absolute; top: 24%; right: 4%; left: 4%; color: #fff; text-align: center; font-size: clamp(16px, 1.15vw, 22px); font-weight: 700; line-height: 1.15; }
+    .cert-passed { position: absolute; top: 32%; right: 4%; left: 4%; color: #fff; text-align: center; font-size: clamp(11px, .7vw, 15px); font-weight: 600; }
+    .cert-product { position: absolute; top: 40%; right: 4%; left: 4%; color: #fff; text-align: center; font-size: clamp(15px, 1vw, 20px); font-weight: 700; }
+    .cert-meta { position: absolute; bottom: 22%; left: 2.8%; color: #fff; font-size: clamp(9px, .58vw, 13px); line-height: 1.65; }
+    .online { position: absolute; bottom: 11%; left: 2.8%; padding: 4px 11px; border: 2px solid #1776bb; border-radius: 18px; color: #cbe9ff; font-size: clamp(9px, .58vw, 13px); font-weight: 600; }
+    .cert-badge { position: absolute; top: 60%; left: 50%; width: clamp(92px, 7vw, 130px); height: clamp(92px, 7vw, 130px); transform: translateX(-50%); filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .45)); }
+    .cert-badge svg { display: block; width: 100%; height: 100%; }
+    .cert-badge text { fill: #fff; font-family: "Segoe UI", Arial, sans-serif; font-weight: 700; text-anchor: middle; }
+    .cert-badge .badge-program { fill: #78bf8c; font-weight: 400; }
+    .signature { position: absolute; right: 2.8%; bottom: 21%; padding: 4px 5px 2px; background: #fff; color: #242424; text-align: center; font-size: clamp(6px, .42vw, 9px); }
+    .signature-name { font-family: "Segoe Script", "Brush Script MT", cursive; font-size: clamp(18px, 1.6vw, 28px); line-height: .88; transform: rotate(-8deg); }
+
+    .details-card { min-width: 0; padding: 0; background: transparent; color: #fff; }
+    .detail-badge { height: clamp(140px, 6.3vw, 160px); padding: 0; display: flex; align-items: flex-start; }
+    .mini-badge { width: clamp(102px, 5.15vw, 130px); height: clamp(102px, 5.15vw, 130px); }
+    .mini-badge svg { display: block; width: 100%; height: 100%; }
+    .detail-status { min-height: 60px; display: flex; align-items: center; gap: 13px; border-bottom: 1px solid var(--line); font-size: clamp(13px, .8vw, 17px); font-weight: 600; }
+    .pill { padding: 5px 12px; border-radius: 20px; font-size: clamp(11px, .65vw, 14px); font-weight: 400; }
+    .active { background: #83ca8b; color: #081d0d; } .verified { background: #0869aa; color: #e8f7ff; }
+    .detail-row { min-height: 45px; display: flex; align-items: center; border-bottom: 1px solid var(--line); color: #fff; font-size: clamp(13px, .8vw, 17px); }
+    .view-link { min-height: 65px; display: flex; align-items: flex-end; padding-bottom: 14px; color: var(--link); font-size: clamp(13px, .8vw, 17px); }
+
+    .skills { min-height: 250px; flex: 1; padding: 51px clamp(30px, 1.25vw, 32px) 30px; background: var(--page); }
+    .skills h2 { margin: 0 0 14px; color: #fff; font-size: 20px; }
+    .skills ul { margin: 0; padding: 0; color: #fff; list-style: none; font-size: 16px; line-height: 1.8; }
+    .footer { min-height: 100px; padding: 20px 18px; display: flex; align-items: center; justify-content: space-between; gap: 24px; background: var(--footer); color: #fff; font-size: 14px; white-space: nowrap; }
+    .foot-left, .foot-right { display: flex; align-items: center; gap: 29px; }
+    .foot-right { gap: 25px; }
+
+    @media (max-width: 1200px) {
+      .certificate-area { grid-template-columns: minmax(0, 2.25fr) minmax(300px, 1fr); }
+      .certificate { min-height: 355px; padding: 42px; }
+      .detail-status { gap: 7px; }
+      .pill { padding-right: 8px; padding-left: 8px; }
+      .footer { font-size: 11px; }
+      .foot-left, .foot-right { gap: 15px; }
+    }
+    @media (max-width: 850px) {
+      .topbar { overflow: hidden; }
+      .topbar a { padding-right: 9px; padding-left: 9px; }
+      .certificate-area { grid-template-columns: 1fr; gap: 28px; padding: 24px 20px 0; }
+      .certificate { min-height: 410px; aspect-ratio: auto; }
+      .details-card { padding: 0 4px; }
+      .detail-badge { height: 150px; }
+      .skills { min-height: 230px; padding: 42px 20px 30px; }
+      .footer { min-height: 0; align-items: flex-start; flex-direction: column; white-space: normal; }
+      .foot-left, .foot-right { flex-wrap: wrap; gap: 10px 18px; }
+    }
+    @media (max-width: 560px) {
+      .topbar { height: 50px; flex-basis: 50px; font-size: 12px; }
+      .topbar a { height: 50px; }
+      .topbar a:nth-of-type(n+3) { display: none; }
+      .topbar a:first-of-type { padding-left: 14px; font-size: 18px; }
+      .ms-mark { width: 22px; height: 22px; margin-right: 11px; margin-left: 7px; grid-template-columns: 10px 10px; grid-template-rows: 10px 10px; }
+      .top-actions { height: 50px; }
+      .search { margin-right: 18px; }
+      .signin { margin-right: 12px; }
+      .hero { min-height: 211px; padding: 27px 18px 22px; }
+      .hero::after { right: 18px; left: 18px; }
+      .hero h1 { margin-bottom: 43px; font-size: 24px; }
+      .issued { margin-bottom: 17px; font-size: 14px; }
+      .initials { width: 42px; height: 42px; font-size: 18px; }
+      .person-name { font-size: 14px; }
+      .certificate-area { padding: 18px 12px 0; }
+      .certificate { min-height: 430px; padding: 20px; }
+      .paper { min-height: 390px; }
+      .microsoft { font-size: 16px; }
+      .ms-grid { width: 19px; height: 19px; grid-template-columns: 8px 8px; grid-template-rows: 8px 8px; }
+      .cert-name { top: 18%; font-size: 13px; }
+      .cert-passed { top: 28%; font-size: 9px; }
+      .cert-product { top: 36%; font-size: 13px; }
+      .cert-badge { top: 45%; width: 88px; height: 88px; }
+      .cert-meta { bottom: 18%; left: 4%; font-size: 8px; }
+      .online { bottom: 6%; left: 4%; padding: 3px 8px; font-size: 9px; }
+      .signature { display: none; }
+      .detail-badge { height: 135px; }
+      .mini-badge { width: 102px; height: 102px; }
+      .detail-status { min-height: 55px; flex-wrap: wrap; gap: 7px; padding: 9px 0; font-size: 14px; }
+      .detail-row { min-height: 43px; font-size: 13px; }
+      .view-link { min-height: 56px; font-size: 14px; }
+      .skills { min-height: 0; padding: 39px 18px 30px; }
+      .skills h2 { font-size: 19px; }
+      .skills ul { font-size: 14px; line-height: 1.75; }
+      .footer { padding: 18px; font-size: 11px; }
+    }
+    @media (max-width: 360px) {
+      .topbar a:nth-of-type(n+2) { display: none; }
+      .signin { font-size: 11px; }
+      .certificate { min-height: 410px; padding: 14px; }
+      .paper { min-height: 382px; }
+      .cert-name { font-size: 11px; }
+      .cert-meta { font-size: 7px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="ms-mark"><i></i><i></i><i></i><i></i></span>
+    <a href="#">Learn</a><a href="#">Documentation⌄</a><a href="#">Training &amp; Labs⌄</a><a href="#">Q&amp;A⌄</a><a href="#">Topics⌄</a>
+    <div class="top-actions"><span class="search"></span><span class="signin">Sign in</span></div>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>GitHub Copilot</h1>
+      <div class="issued">Issued by Microsoft on December 6, 2026 to:</div>
+      <div class="person"><span class="initials">YV</span><span class="person-name">YAKKALA VENKATA NAGA JE SAI THANUSH</span></div>
+    </section>
+    <section class="certificate-area">
+      <div class="certificate" role="img" aria-label="GitHub Copilot certificate for Yakkala Venkata Naga Je Sai Thanush">
+        <div class="paper">
+          <div class="microsoft"><span class="ms-grid"><i></i><i></i><i></i><i></i></span>Microsoft</div>
+          <div class="cert-name">YAKKALA VENKATA NAGA JE SAI THANUSH</div>
+          <div class="cert-passed">has successfully passed all requirements for</div>
+          <div class="cert-product">GitHub Copilot</div>
+          <div class="cert-meta">Credential ID: 2020AF611475BC1A<br>Certification number: 2C3348-483502<br>Earned on: December 6, 2026<br>Expires on: December 7, 2028</div>
+          <div class="online">✓ &nbsp; Online Verifiable</div>
+          <div class="cert-badge" aria-label="GitHub Copilot certification badge">
+            <svg viewBox="0 0 200 200" role="img" aria-hidden="true">
+              <defs>
+                <linearGradient id="badgeMetal" x1=".08" y1="0" x2=".88" y2="1">
+                  <stop offset="0" stop-color="#4c5364"/>
+                  <stop offset=".14" stop-color="#282d3b"/>
+                  <stop offset=".48" stop-color="#151820"/>
+                  <stop offset="1" stop-color="#0a0c11"/>
+                </linearGradient>
+                <radialGradient id="badgeGlow" cx="27%" cy="18%" r="74%">
+                  <stop offset="0" stop-color="#747d91" stop-opacity=".42"/>
+                  <stop offset=".38" stop-color="#333947" stop-opacity=".13"/>
+                  <stop offset="1" stop-color="#0b0d12" stop-opacity="0"/>
+                </radialGradient>
+                <clipPath id="badgeClip">
+                  <path d="M25 8 H175 Q193 8 193 27 V119 Q193 132 182 139 L109 184 Q100 190 91 184 L18 139 Q7 132 7 119 V27 Q7 8 25 8Z"/>
+                </clipPath>
+              </defs>
+              <path d="M25 8 H175 Q193 8 193 27 V119 Q193 132 182 139 L109 184 Q100 190 91 184 L18 139 Q7 132 7 119 V27 Q7 8 25 8Z" fill="url(#badgeMetal)" stroke="#69758f" stroke-width="3"/>
+              <path d="M27 12 H173 Q188 12 188 28 V117 Q188 128 178 134 L107 178 Q100 183 93 178 L22 134 Q12 128 12 117 V28 Q12 12 27 12Z" fill="none" stroke="#090b10" stroke-width="2"/>
+              <g clip-path="url(#badgeClip)">
+                <rect width="200" height="200" fill="url(#badgeGlow)"/>
+              </g>
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" transform="translate(87 25) scale(1.6)" fill="#5c687c"/>
+              <text x="100" y="101" font-size="29">GitHub</text>
+              <text x="100" y="128" font-size="29">Copilot</text>
+              <text class="badge-program" x="100" y="157" font-size="10">Certification</text>
+              <text class="badge-program" x="100" y="169" font-size="10">Program</text>
+            </svg>
+          </div>
+          <div class="signature"><div class="signature-name">Satya N.</div>Satya Narayana Nadella</div>
+        </div>
+      </div>
+        <aside class="details-card">
+          <div class="detail-badge">
+            <div class="mini-badge" aria-label="GitHub Copilot certification badge">
+              <svg viewBox="0 0 200 200" role="img" aria-hidden="true">
+                <defs>
+                  <linearGradient id="miniBadgeMetal" x1=".08" y1="0" x2=".88" y2="1"><stop offset="0" stop-color="#4c5364"/><stop offset=".14" stop-color="#282d3b"/><stop offset=".48" stop-color="#151820"/><stop offset="1" stop-color="#0a0c11"/></linearGradient>
+                  <radialGradient id="miniBadgeGlow" cx="27%" cy="18%" r="74%"><stop offset="0" stop-color="#747d91" stop-opacity=".42"/><stop offset=".38" stop-color="#333947" stop-opacity=".13"/><stop offset="1" stop-color="#0b0d12" stop-opacity="0"/></radialGradient>
+                  <clipPath id="miniBadgeClip"><path d="M25 8 H175 Q193 8 193 27 V119 Q193 132 182 139 L109 184 Q100 190 91 184 L18 139 Q7 132 7 119 V27 Q7 8 25 8Z"/></clipPath>
+                </defs>
+                <path d="M25 8 H175 Q193 8 193 27 V119 Q193 132 182 139 L109 184 Q100 190 91 184 L18 139 Q7 132 7 119 V27 Q7 8 25 8Z" fill="url(#miniBadgeMetal)" stroke="#69758f" stroke-width="3"/>
+                <path d="M27 12 H173 Q188 12 188 28 V117 Q188 128 178 134 L107 178 Q100 183 93 178 L22 134 Q12 128 12 117 V28 Q12 12 27 12Z" fill="none" stroke="#090b10" stroke-width="2"/>
+                <g clip-path="url(#miniBadgeClip)"><rect width="200" height="200" fill="url(#miniBadgeGlow)"/></g>
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" transform="translate(87 25) scale(1.6)" fill="#5c687c"/>
+                <text x="100" y="101" fill="#fff" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700" text-anchor="middle">GitHub</text><text x="100" y="128" fill="#fff" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700" text-anchor="middle">Copilot</text><text x="100" y="157" fill="#78bf8c" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle">Certification</text><text x="100" y="169" fill="#78bf8c" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle">Program</text>
+              </svg>
+            </div>
+          </div>
+        <div class="detail-status">Status <span class="pill active">Active</span><span class="pill verified">✓ &nbsp; Online Verifiable</span></div>
+        <div class="detail-row">Credential ID: 2020AF611475BC1A</div>
+        <div class="detail-row">Certification number: 2C3348-483502</div>
+        <div class="detail-row">Earned on: December 6, 2026</div>
+        <div class="detail-row">Expires on: December 7, 2028</div>
+        <div class="view-link">View certification page</div>
+      </aside>
+    </section>
+    <section class="skills">
+      <h2>Skills measured</h2>
+      <ul>
+        <li>Use GitHub Copilot responsibly</li><li>Use GitHub Copilot features</li><li>GitHub Copilot features</li>
+        <li>Understand GitHub Copilot data and architecture</li><li>Apply prompt engineering and context crafting</li>
+        <li>Improve developer productivity with GitHub Copilot</li><li>Configure privacy, content exclusions, and safeguards</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="foot-left"><span>◉ English (United States)</span><span>Your Privacy Choices</span><span>⚙ Theme⌄</span></div>
+    <div class="foot-right"><span>AI Disclaimer</span><span>Previous Versions</span><span>Blog</span><span>Contribute</span><span>Privacy</span><span>Consumer Health Privacy</span><span>Terms of Use</span><span>Trademarks</span><span>© Microsoft 2026</span></div>
+  </footer>
+</body>
+</html>
